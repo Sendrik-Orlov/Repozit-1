@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Дневник путешествий</title>
+<style>
+body { font-family: Arial; margin: 20px; }
+input, button { margin: 5px; padding: 5px; }
+.card { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<h2>🌍 Дневник Путешествий</h2>
+
+<!-- АВТОРИЗАЦИЯ -->
+<div id="auth">
+<input id="login" placeholder="логин">
+<input id="password" type="password" placeholder="пароль">
+<button onclick="login()">Вход</button>
+<button onclick="register()">Регистрация</button>
+</div>
+
+<!-- ОСНОВНАЯ ЧАСТЬ -->
+<div id="app" class="hidden">
+
+<h3 id="userInfo"></h3>
+
+<h4>➕ Новое путешествие</h4>
+
+<input id="title" placeholder="Название"><br>
+<input id="location" placeholder="Место"><br>
+<input id="cost" placeholder="Стоимость"><br>
+<input id="image" placeholder="URL изображения"><br>
+<input id="rating" placeholder="Оценка (1-10)"><br>
+
+<button onclick="addTravel()">Добавить</button>
+
+<h4>📌 Путешествия пользователей</h4>
+<div id="travels"></div>
+
+</div>
+
+<script>
+
+let users=[
+{id:1,login:"admin",password:"admin"}
+];
+
+let currentUser=null;
+
+let travels=[
+{
+id:1,
+user:"admin",
+title:"Париж",
+location:"Франция",
+cost:1200,
+image:"https://upload.wikimedia.org/wikipedia/commons/e/e6/Paris_Night.jpg",
+rating:9
+},
+{
+id:2,
+user:"admin",
+title:"Токио",
+location:"Япония",
+cost:2000,
+image:"https://upload.wikimedia.org/wikipedia/commons/1/1e/Tokyo_Skyline.jpg",
+rating:10
+}
+];
+
+function login(){
+let l=document.getElementById("login").value;
+let p=document.getElementById("password").value;
+
+let u=users.find(x=>x.login===l&&x.password===p);
+
+if(u){
+currentUser=u;
+show();
+}
+else alert("Ошибка входа");
+}
+
+function register(){
+users.push({
+id:Date.now(),
+login:login.value,
+password:password.value
+});
+alert("Пользователь создан");
+}
+
+function show(){
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("userInfo").innerText="Пользователь: "+currentUser.login;
+render();
+}
+
+function addTravel(){
+navigator.geolocation.getCurrentPosition(pos=>{
+
+travels.unshift({
+id:Date.now(),
+user:currentUser.login,
+title:title.value,
+location:location.value +
+" ("+pos.coords.latitude+","+pos.coords.longitude+")",
+cost:cost.value,
+image:image.value,
+rating:rating.value
+});
+
+render();
+});
+}
+
+function render(){
+let div=document.getElementById("travels");
+div.innerHTML="";
+
+travels.forEach(t=>{
+div.innerHTML+=`
+<div class="card">
+<h3>${t.title}</h3>
+<p>Пользователь: ${t.user}</p>
+<p>Место: ${t.location}</p>
+<p>Стоимость: ${t.cost}</p>
+<p>Оценка: ${t.rating}</p>
+<img src="${t.image}" width="200">
+</div>
+`;
+});
+}
+
+</script>
+
+</body>
+</html>

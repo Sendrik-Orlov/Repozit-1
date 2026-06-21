@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Блог система</title>
+<style>
+body { font-family: Arial; margin: 20px; }
+input, button, select { margin: 5px; padding: 5px; }
+.post { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h2>Блог система</h2>
+
+<div id="auth">
+  <input id="login" placeholder="логин">
+  <input id="password" type="password" placeholder="пароль">
+  <button onclick="login()">Вход</button>
+  <button onclick="register()">Регистрация</button>
+</div>
+
+<div id="app" class="hidden">
+
+<h3 id="userInfo"></h3>
+
+<h4>Создание поста</h4>
+<input id="title" placeholder="заголовок"><br>
+<input id="content" placeholder="текст"><br>
+<input id="tags" placeholder="теги через запятую"><br>
+
+<select id="visibility">
+  <option value="public">Публичный</option>
+  <option value="private">Приватный</option>
+  <option value="request">По запросу</option>
+</select>
+
+<button onclick="addPost()">Создать пост</button>
+
+<h4>Фильтрация по тегу</h4>
+<input id="filter" oninput="renderPosts()">
+
+<h4>Лента моих постов</h4>
+<div id="posts"></div>
+
+</div>
+
+<script>
+
+let users = [{id:1,login:"admin",password:"admin"}];
+
+let posts = [
+{
+id:1,
+userId:1,
+username:"admin",
+title:"Пример публичного поста",
+content:"Это демонстрационный пост, показывающий работу системы публикаций.",
+tags:["пример","публичный"],
+visibility:"public"
+},
+{
+id:2,
+userId:1,
+username:"admin",
+title:"Скрытый пост",
+content:"Этот пост доступен только по запросу пользователя.",
+tags:["секрет","доступ"],
+visibility:"request"
+},
+{
+id:3,
+userId:1,
+username:"admin",
+title:"Технологии и блог",
+content:"Пример поста с несколькими тегами и демонстрацией фильтрации.",
+tags:["технологии","блог"],
+visibility:"public"
+}
+];
+
+let currentUser = null;
+
+function login(){
+let l=document.getElementById("login").value;
+let p=document.getElementById("password").value;
+let u=users.find(x=>x.login===l&&x.password===p);
+if(u){currentUser=u;showApp();}
+else alert("Ошибка входа");
+}
+
+function register(){
+let l=document.getElementById("login").value;
+let p=document.getElementById("password").value;
+users.push({id:Date.now(),login:l,password:p});
+alert("Пользователь создан");
+}
+
+function showApp(){
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("userInfo").innerText="Пользователь: "+currentUser.login;
+renderPosts();
+}
+
+function addPost(){
+posts.unshift({
+id:Date.now(),
+userId:currentUser.id,
+username:currentUser.login,
+title:document.getElementById("title").value,
+content:document.getElementById("content").value,
+tags:document.getElementById("tags").value.split(","),
+visibility:document.getElementById("visibility").value
+});
+renderPosts();
+}
+
+function renderPosts(){
+let f=document.getElementById("filter").value;
+let div=document.getElementById("posts");
+div.innerHTML="";
+
+posts.filter(p=>!f||p.tags.includes(f)).forEach(p=>{
+let d=document.createElement("div");
+d.className="post";
+d.innerHTML=
+"<b>"+p.title+"</b> ("+p.username+")<br>"+
+p.content+"<br>"+
+"<small>теги: "+p.tags.join(", ")+"</small><br>"+
+"<small>доступ: "+p.visibility+"</small>";
+div.appendChild(d);
+});
+}
+
+</script>
+
+</body>
+</html>
